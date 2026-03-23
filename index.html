@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Life Numerology Calculator | 生命数字计算器</title>
+  <meta name="description" content="专业的毕达哥拉斯生命数字计算器，探索你的天赋密码">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Noto Sans SC', 'system-ui', 'sans-serif'],
+            display: ['Playfair Display', 'serif'],
+          },
+          colors: {
+            primary: {
+              50: '#faf5ff',
+              100: '#f3e8ff',
+              200: '#e9d5ff',
+              300: '#d8b4fe',
+              400: '#c084fc',
+              500: '#a855f7',
+              600: '#9333ea',
+              700: '#7c3aed',
+              800: '#6b21a8',
+              900: '#581c87',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 渐变背景动画 */
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f77062 100%);
+      background-size: 200% 200%;
+      animation: gradientShift 15s ease infinite;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* 玻璃态效果 */
+    .glass {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .dark .glass {
+      background: rgba(15, 15, 35, 0.8);
+    }
+
+    /* 数字卡片悬浮效果 */
+    .number-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .number-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(147, 51, 234, 0.2);
+    }
+
+    /* 加载动画 */
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* 隐藏类 */
+    .hidden { display: none !important; }
+
+    /* 输入框样式 */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(40%);
+    }
+    .dark input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(80%);
+    }
+
+    /* 九宫格 */
+    .grid-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen gradient-bg">
+  <!-- 顶部导航 -->
+  <header class="glass sticky top-0 z-50 border-b border-white/20">
+    <div class="max-w-lg mx-auto px-4 py-3 flex justify-between items-center">
+      <div>
+        <h1 class="font-display text-xl font-bold text-white" data-i18n="title">生命数字计算器</h1>
+        <p class="text-white/70 text-xs" data-i18n="subtitle">Life Numerology Calculator</p>
+      </div>
+      <button id="langSwitch" class="glass px-4 py-2 rounded-full text-sm font-medium text-purple-600 dark:text-purple-300 hover:bg-white/20 transition">
+        EN / 中文
+      </button>
+    </div>
+  </header>
+
+  <!-- 主内容 -->
+  <main class="max-w-lg mx-auto px-4 py-8">
+    <!-- 表单卡片 -->
+    <div class="glass rounded-3xl p-6 shadow-2xl mb-6">
+      <form id="calcForm" class="space-y-5">
+        <!-- 姓名 -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2" data-i18n="nameLabel">
+            姓名（中文/英文/拼音）
+          </label>
+          <input
+            type="text"
+            id="nameInput"
+            data-i18n-placeholder="namePlaceholder"
+            placeholder="请输入您的姓名"
+            class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white/80 dark:bg-gray-800/80 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+            autocomplete="off"
+          >
+          <p id="nameError" class="text-red-500 text-xs mt-1 hidden" data-i18n="nameError">姓名只支持中文、英文、拼音和点号</p>
+        </div>
+
+        <!-- 出生日期 -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2" data-i18n="birthLabel">
+            出生日期
+          </label>
+          <input
+            type="date"
+            id="birthInput"
+            class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white/80 dark:bg-gray-800/80 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+          >
+        </div>
+
+        <!-- 流年年份 -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 dark:text-gray-200 mb-2" data-i18n="yearLabel">
+            查询年份（流年）
+          </label>
+          <input
+            type="number"
+            id="yearInput"
+            data-i18n-placeholder="yearPlaceholder"
+            placeholder="留空则不计算流年"
+            min="1900"
+            max="2100"
+            class="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-gray-700 bg-white/80 dark:bg-gray-800/80 text-gray-900 dark:text-white focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+          >
+        </div>
+
+        <!-- 提交按钮 -->
+        <button
+          type="submit"
+          id="calcBtn"
+          class="w-full py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition flex items-center justify-center gap-2"
+        >
+          <span data-i18n="calculate">立即计算</span>
+          <div id="loadingSpinner" class="spinner hidden"></div>
+        </button>
+      </form>
+    </div>
+
+    <!-- 结果区域 -->
+    <div id="resultSection" class="glass rounded-3xl p-6 shadow-2xl hidden">
+      <!-- 标题 -->
+      <div class="text-center mb-6">
+        <h2 class="font-display text-2xl font-bold text-gray-800 dark:text-white" data-i18n="resultTitle">
+          您的生命数字报告
+        </h2>
+        <p class="text-gray-500 dark:text-gray-400 text-sm" data-i18n="resultSubtitle">Life Numerology Report</p>
+      </div>
+
+      <!-- 核心数字网格 -->
+      <div class="mb-6">
+        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3" data-i18n="coreNumbers">
+          核心数字
+        </h3>
+        <div id="coreNumbers" class="grid grid-cols-2 gap-3">
+          <!-- 动态填充 -->
+        </div>
+      </div>
+
+      <!-- 九宫格 -->
+      <div class="mb-6">
+        <h3 class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3" data-i18n="birthGrid">
+          天赋九宫格
+        </h3>
+        <div id="birthGrid" class="grid-3x3 max-w-xs mx-auto">
+          <!-- 动态填充 -->
+        </div>
+        <p class="text-xs text-center text-gray-400 mt-2" data-i18n="birthGridDesc">数字出现次数</p>
+      </div>
+
+      <!-- 缺失数 & 黑洞数 -->
+      <div class="grid grid-cols-2 gap-4 mb-6">
+        <div class="bg-orange-50 dark:bg-orange-900/30 rounded-xl p-4">
+          <div class="text-xs text-orange-500 font-medium mb-1" data-i18n="missingNumbers">出生缺失数</div>
+          <div id="missingNumbers" class="text-2xl font-bold text-orange-600 dark:text-orange-400">-</div>
+          <div class="text-xs text-gray-400 mt-1" data-i18n="missingNumbersDesc">天赋课题</div>
+        </div>
+        <div class="bg-rose-50 dark:bg-rose-900/30 rounded-xl p-4">
+          <div class="text-xs text-rose-500 font-medium mb-1" data-i18n="karmicLessons">黑洞数</div>
+          <div id="karmicLessons" class="text-2xl font-bold text-rose-600 dark:text-rose-400">-</div>
+          <div class="text-xs text-gray-400 mt-1" data-i18n="karmicLessonsDesc">业力课题</div>
+        </div>
+      </div>
+
+      <!-- 调试信息（可选）-->
+      <div id="debugInfo"></div>
+
+      <!-- 重新计算按钮 -->
+      <button
+        onclick="document.getElementById('resultSection').classList.add('hidden'); window.scrollTo({top: 0, behavior: 'smooth'});"
+        class="w-full py-3 border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 font-medium rounded-xl hover:bg-gray-50 dark:hover:bg-gray-800 transition"
+        data-i18n="recalculate"
+      >
+        重新计算
+      </button>
+    </div>
+
+    <!-- 底部说明 -->
+    <div class="mt-6 text-center text-white/60 text-xs">
+      <p data-i18n="footer">Life Numerology</p>
+      <p class="mt-1 opacity-70">lifenumerology.shop</p>
+    </div>
+  </main>
+
+  <!-- 依赖脚本 -->
+  <script src="https://cdn.jsdelivr.net/npm/pinyin@2.11.2/dist/pinyin.min.js"></script>
+  <script>
+    // 拼音库全局注入
+    window.pinyinLite = function(text) {
+      try {
+        return pinyin(text, { style: pinyin.STYLE_NORMAL });
+      } catch (e) {
+        console.error('拼音转换失败', e);
+        return text;
+      }
+    };
+  </script>
+  <script src="calculator.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

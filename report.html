@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生命数字报告 - Life Numerology</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Noto Sans SC', 'system-ui', 'sans-serif'],
+            display: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 打印样式 */
+    @media print {
+      @page {
+        size: A4;
+        margin: 15mm 20mm;
+      }
+      
+      body {
+        font-size: 11pt !important;
+        line-height: 1.7 !important;
+        color: #1a1a1a !important;
+        background: white !important;
+      }
+      
+      .no-print {
+        display: none !important;
+      }
+      
+      .page-break {
+        page-break-before: always;
+      }
+      
+      .report-container {
+        max-width: 100% !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        background: white !important;
+      }
+      
+      h1, h2, h3 {
+        page-break-after: avoid;
+      }
+      
+      table {
+        page-break-inside: avoid;
+      }
+    }
+
+    /* 阅读样式 */
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f77062 100%);
+      min-height: 100vh;
+    }
+    
+    .report-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+    
+    .report-content {
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    
+    .report-content h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+    
+    .report-content h2 {
+      font-size: 20px;
+      font-weight: 600;
+      color: #7c3aed;
+      margin-top: 2rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid #e9d5ff;
+    }
+    
+    .report-content h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #4f46e5;
+      margin-top: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    
+    .report-content p {
+      margin-bottom: 0.75rem;
+      text-align: justify;
+    }
+    
+    .report-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 13px;
+    }
+    
+    .report-content th {
+      background: #7c3aed;
+      color: white;
+      padding: 8px 12px;
+      text-align: center;
+    }
+    
+    .report-content td {
+      padding: 8px 12px;
+      border: 1px solid #e5e7eb;
+      text-align: center;
+    }
+    
+    .report-content tr:nth-child(even) {
+      background: #f9fafb;
+    }
+    
+    .highlight {
+      background: linear-gradient(transparent 60%, #fde68a 60%);
+      padding: 0 2px;
+    }
+    
+    .key-point {
+      color: #7c3aed;
+      font-weight: 600;
+    }
+    
+    .action-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin: 0.5rem 0;
+    }
+    
+    .action-item input {
+      margin-top: 4px;
+      accent-color: #7c3aed;
+    }
+    
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      color: white;
+    }
+    
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- 加载状态 -->
+  <div id="loadingOverlay" class="loading-overlay">
+    <div class="spinner mb-4"></div>
+    <p class="text-lg">正在生成您的专属报告...</p>
+    <p class="text-sm text-white/70 mt-2">预计需要 30-60 秒</p>
+  </div>
+
+  <!-- 工具栏 -->
+  <div class="no-print fixed top-4 right-4 flex gap-2 z-50">
+    <button onclick="window.print()" class="bg-white text-purple-600 px-4 py-2 rounded-lg shadow-lg hover:bg-purple-50 transition font-medium flex items-center gap-2">
+      📄 下载PDF
+    </button>
+    <button onclick="window.close()" class="bg-white/20 text-white px-4 py-2 rounded-lg shadow-lg hover:bg-white/30 transition">
+      ✕ 关闭
+    </button>
+  </div>
+
+  <!-- 报告主体 -->
+  <div class="report-container pt-16">
+    <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-12">
+      <!-- 语言切换 -->
+      <div class="no-print flex justify-end mb-6">
+        <button id="langSwitch" class="text-sm text-purple-600 hover:text-purple-800 font-medium">
+          🌐 EN / 中文
+        </button>
+      </div>
+      
+      <!-- 报告内容 -->
+      <div id="reportContent" class="report-content">
+        <!-- 动态填充 -->
+      </div>
+      
+      <!-- 底部 -->
+      <div class="mt-12 pt-6 border-t border-gray-200 text-center text-gray-400 text-sm">
+        <p>Life Numerology</p>
+        <p class="mt-1">lifenumerology.shop</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 依赖 -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="calculator.js"></script>
+  <script src="report-prompt.js"></script>
+  <script src="app-report.js"></script>
+</body>
+</html>
